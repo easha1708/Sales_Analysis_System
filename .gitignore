@@ -1,0 +1,12 @@
+# Java compiled files
+*.class
+
+# Compiled Java folders
+public/java/classes/
+.vscode/java-bin/
+
+# IDE
+.vscode/
+
+# Environment
+.env
