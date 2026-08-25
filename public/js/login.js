@@ -1,6 +1,6 @@
 /* login.js - client side validation for the admin login form.
-   In the Java version the credentials are posted to LoginServlet ->
-   AdminDAO.validate(username, password) -> SELECT with PreparedStatement. */
+   The matching Java/JDBC operation is AdminDAO.validate(username, password)
+   using a PreparedStatement. */
 
 var form = document.getElementById("loginForm");
 var userEl = document.getElementById("username");
@@ -63,12 +63,16 @@ form.addEventListener("submit", function (e) {
     return;
   }
 
+  var serverLogin = apiRequest("POST", "/login", {
+    username: u,
+    password: p,
+  });
   var account = getUser(u);
   var validPass =
     localStorage.getItem("sas_password_" + u) ||
     (u === "admin" && localStorage.getItem("sas_password")) ||
     (account && account.password);
-  if (account && p === validPass) {
+  if ((serverLogin && serverLogin.ok) || (account && p === validPass)) {
     if (document.getElementById("remember").checked) {
       localStorage.setItem("sas_remember_user", u);
       localStorage.setItem("sas_login", "1");

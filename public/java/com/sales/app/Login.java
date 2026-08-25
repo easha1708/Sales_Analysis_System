@@ -8,8 +8,6 @@ import java.util.Scanner;
 /**
  * Login.java
  * Console login check against the MySQL admin table (Core Java + JDBC).
- * The same AdminDAO.validate() is called from LoginServlet when the
- * project is deployed on Apache Tomcat.
  */
 public class Login {
 

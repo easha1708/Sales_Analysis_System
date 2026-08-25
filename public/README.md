@@ -1,7 +1,7 @@
 # Sales Analysis System
 
 B.Tech CSE mini project — **HTML5, CSS3, Vanilla JavaScript, Core Java, JDBC, MySQL**.
-No React, Angular, Vue, Spring Boot, REST API, Chart.js or any external framework.
+No external frontend framework, backend framework, chart library, or REST API.
 
 ## Folder structure
 
@@ -40,12 +40,12 @@ HTML / CSS / JavaScript   (presentation layer)
 
 Default login: **admin / admin123**
 
-## Compiling and running the Java part
+## Compiling and running the Java web application
 
 ```bash
 cd public/java
-javac -d classes *.java
-java -cp classes:mysql-connector-j-8.x.x.jar com.sales.app.Login
+javac --add-modules jdk.httpserver -d classes (Get-ChildItem -Recurse -Filter *.java).FullName
+java --add-modules jdk.httpserver -cp "classes;C:\path\to\mysql-connector-j-8.x.x.jar" com.sales.app.WebServer
 ```
 
 Update the URL, user and password constants in `DBConnection.java` to match your
@@ -63,12 +63,12 @@ MySQL installation.
 | `Login.java`               | Console entry point, validates the admin                        |
 | `SalesManager.java`        | Menu-driven operations with input validation                    |
 
-## Browser demo
+## Browser access
 
-The HTML pages run directly in a browser. Because a browser cannot open a JDBC
-connection, the pages store records in `localStorage` using exactly the same
-fields, calculations and festival windows as the Java/MySQL layer, so the demo
-output matches the SQL results.
+Open `http://localhost:8080/login.html` after starting `WebServer`. It
+serves the existing static pages and their sales CRUD operations call the Core
+Java/JDBC/MySQL API. Opening an HTML file directly retains the localStorage
+demo fallback for offline design review.
 
 ## Features
 

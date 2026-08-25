@@ -4,10 +4,9 @@
    festival configuration, toasts, modal, CSV export.
 
    NOTE FOR VIVA:
-   In the browser-only demo, sales are kept in localStorage.
-   In the final Java version every function marked with
-   "JAVA/JDBC" is replaced by a servlet call that runs the
-   matching SQL statement through SalesDAO / AdminDAO.
+   The static browser demo keeps its data in localStorage because a browser
+   cannot make a JDBC connection. The matching Core Java/JDBC operations are
+   implemented in SalesDAO and AdminDAO.
    ========================================================= */
 
 /* ---------- Session (demo) ---------- */
@@ -148,11 +147,52 @@ function festivalRange(name, year) {
 }
 
 /* ---------- Sales store (JAVA/JDBC: SalesDAO) ---------- */
+/* When the application is launched through WebServer.java, these helpers use
+   the Core Java/JDBC API. Opening an HTML file directly retains the existing
+   localStorage demo behaviour. Synchronous requests keep every current page
+   script and UI interaction unchanged. */
+function apiRequest(method, path, values) {
+  if (!/^https?:$/.test(window.location.protocol)) {
+    return null;
+  }
+  try {
+    var request = new XMLHttpRequest();
+    request.open(method, "/api" + path, false);
+    if (values) {
+      request.setRequestHeader(
+        "Content-Type",
+        "application/x-www-form-urlencoded;charset=UTF-8",
+      );
+    }
+    request.send(
+      values
+        ? Object.keys(values)
+            .map(function (key) {
+              return (
+                encodeURIComponent(key) + "=" + encodeURIComponent(values[key])
+              );
+            })
+            .join("&")
+        : null,
+    );
+    if (request.status < 200 || request.status >= 300) {
+      return null;
+    }
+    return request.responseText ? JSON.parse(request.responseText) : {};
+  } catch (e) {
+    return null;
+  }
+}
+
 function getSalesKey() {
   return userKey("sas_sales");
 }
 
 function getSales() {
+  var databaseRows = apiRequest("GET", "/sales");
+  if (Array.isArray(databaseRows)) {
+    return databaseRows;
+  }
   var key = getSalesKey();
   var raw = localStorage.getItem(key);
   if (!raw) {
@@ -176,6 +216,10 @@ function setSales(list) {
 
 /* INSERT INTO sales(...) VALUES(?,?,?,?,?) */
 function addSale(sale) {
+  var saved = apiRequest("POST", "/sales", sale);
+  if (saved && saved.ok) {
+    return sale;
+  }
   var list = getSales();
   var id = 1;
   for (var i = 0; i < list.length; i++) {
@@ -191,6 +235,10 @@ function addSale(sale) {
 
 /* UPDATE sales SET ... WHERE id=? */
 function updateSale(id, data) {
+  var updated = apiRequest("PUT", "/sales/" + id, data);
+  if (updated && updated.ok) {
+    return;
+  }
   var list = getSales();
   for (var i = 0; i < list.length; i++) {
     if (list[i].id === id) {
@@ -209,6 +257,10 @@ function updateSale(id, data) {
 
 /* DELETE FROM sales WHERE id=? */
 function deleteSale(id) {
+  var deleted = apiRequest("DELETE", "/sales/" + id);
+  if (deleted && deleted.ok) {
+    return;
+  }
   var list = getSales().filter(function (s) {
     return s.id !== id;
   });

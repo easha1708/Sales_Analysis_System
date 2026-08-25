@@ -11,9 +11,20 @@ import java.sql.SQLException;
  */
 public class DBConnection {
 
-    private static final String URL  = "jdbc:mysql://localhost:3306/sales_analysis";
-    private static final String USER = "root";
-    private static final String PASS = "your_password";
+    private static final String URL = buildUrl();
+    private static final String USER = getEnv("DB_USER", "root");
+    private static final String PASS = "root123";
+
+    private static String buildUrl() {
+        String dbName = getEnv("DB_NAME", "sales_analysis");
+        return "jdbc:mysql://localhost:3306/" + dbName
+            + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+    }
+
+    private static String getEnv(String key, String defaultValue) {
+        String value = System.getenv(key);
+        return (value == null || value.trim().isEmpty()) ? defaultValue : value.trim();
+    }
 
     public static Connection getConnection() throws SQLException {
         try {
